@@ -1,0 +1,31 @@
+# Virtual enviroment
+venv/
+.venv/
+
+# Python and lint caches
+__pycache__/
+*.py[code]
+*$py.class
+.mypy_cache/
+.pytest_cache/
+.flake8
+
+# Pakages
+build/
+dist/
+*.egg-info/
+
+# Tests
+tests
+*$py.class
+.mypy_cache/
+.pytest_cache/
+.flake8
+
+# Pakages
+build/
+dist/
+*.egg-info/
+
+# Tests
+tests/

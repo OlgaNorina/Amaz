@@ -17,6 +17,6 @@ OUTPUT_FILE=maze.txt
 PERFECT=Falsee
 
 # Addidtional keys
-SEED=42
+# SEED=42
 ALGORITHM=dfs
 DISPLAY_MODE=ascii

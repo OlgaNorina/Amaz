@@ -27,60 +27,68 @@ class MazeGenerator:
             seed: int | None = None
         ) -> None:
         """Initialize the maze generator and validate dimensions and bounds."""
-        if width < 2 or height < 2:
-            raise MazeError("Width and height must be at least 2.")
-        self.width = width
-        self.height = height
-        self.entry = entry
-        self.exit_pos = exit_pos
-        self.perfect = perfect
-        self.seed = seed if seed is not None else random.randint(0, sys.maxsize)
-        self.random = random.Random(self.seed)
+        validate_maze_params(width, height, entry, exit_pos)
+        self.width: int = width
+        self.height: int = height
+        self.entry: tuple[int, int] = entry
+        self.exit_pos: tuple[int, int] = exit_pos
+        self.perfect: bool = perfect
+        self.seed: int | None = (seed if seed is not None else random.randint(0, sys.maxsize))
+        """
+        # - Create random.Random(maze.seed), not global random state.
+        rng = random.Random(int(maze.seed) if maze.seed else None)"""
+        self.rng: random.Random = random.Random(self.seed)
         self.pattern_cells: set[tuple[int, int]] = set()
         self.maze: list[list[int]] = []
-        self.pattern_cells: set[tuple[int, int]] = set()
-        self._validate_entry_exit()
+        self.solution: str = ""
+
+
+    def _get_unvisited_neighbors(
+            self, x: int, y: int, visited: set[tuple[int, int]]
+    ) -> list[tuple[int, int, int, int]] :
+        """Return valid unvisited neighbors as (nx, ny, wall, opposite)."""
+        neighbors: list[tuple[int, int, int, int]] = []
+        for dx, dy, wall, opposite in DIRECTIONS:
+            nx, ny = x + dx, y + dy
+            if (in_bounds(nx, ny, self.width, self.height)
+                and (nx, ny) not in visited
+                and (nx, ny) not in self.pattern_cells
+            ):
+                neighbors.append((nx, ny, wall, opposite))
+        return neighbors
 
     
-    def generate_perfect(self, maze):
-        reserved_mask = self.pattern_cells
-        visited = set()
+    def generate_perfect(self) -> None:
+        """Generate a perfect maze using iterative randomized DFS."""
+        self.maze = [[15 for _ in range(self.width)] for _ in range(self.height)]
+        self.pattern_cells = get_pattern_mask(self.width, self.height, self.entry, self.exit_pos)
 
-        # - Create random.Random(maze.seed), not global random state.
-        rng = random.Random(int(maze.seed) if maze.seed else None)
-
-        # - Use an explicit stack to avoid Python recursion-depth limits.
-        stack = []
-
-        # - TODO: Start at a valid traversable cell; do not carve through reserved 42 cells.
-        start_cell = (0, 0)
-        while start_cell in reserved_mask:
-            start_cell = (start_cell[0] + 1, start_cell[1])
-        current_cell = start_cell
-        visited.add(current_cell)
-        stack.append(current_cell)
+        visited: set[tuple[int, int]] = set()
+        stack: list[tuple[int, int]] = []
+    
+        start_cell = self.entry
+        visited.add((start_cell))
+        stack.append((start_cell))
 
         while stack:
             x, y = stack[-1]
-
             # - Choose a random unvisited neighbour, open the shared wall, push it.
-            neighbors = get_unvisited_neighbors(maze, x, y, visited, reserved_mask)
+            neighbors = self._get_unvisited_neighbors(x, y, visited)
             if neighbors:
-                nx, ny, direction = rng.choice(neighbors)
-
-                maze.open_passage(x, y, direction)
-
+                nx, ny, wall, opposite = self.rng.choice(neighbors)
+                self.maze[y][x] &= ~wall
+                self.maze[ny][nx] &= ~opposite
                 visited.add((nx, ny))
                 stack.append((nx, ny))
-                
             else:
                 # - Backtrack when no unvisited neighbour remains.
                 stack.pop()
 
-       
         # - Ensure every non-pattern cell is visited/reachable.
-        expected_cells = {(x,y) for x, y, _ in maze.iter_cells()} - reserved_mask
+        expected_cells = {
+            (x,y)
+            for y in range(self.height)
+            for x in range(self.width)
+        } - self.pattern_cells
         if visited != expected_cells:
-            raise RuntimeError("Maze generation is incomplete")
-            
-        # raise NotImplementedError
+            raise MazeError("Maze generation is incomplete")

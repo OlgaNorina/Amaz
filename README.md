@@ -79,9 +79,11 @@ While Prim’s and Kruskal’s algorithms generate valid spanning trees, they ha
 ### How the DFS Maze Generation Algorithm Works
 
 #### 1. Grid Setup
+1. **Grid Setup**
 * **Wall Grid:** Create a 2D array `grid` of size `width × height`, filled with `15` (`1111` in binary — all walls closed).
-* **Visited Tracker:** Create a `visited` array of the same size, filled with `False`.
-* **Lock the "42" Pattern:** Mark the center cells forming the digits "4" and "2" as `visited[y][x] = True` in advance. The algorithm treats them as already explored and never breaks their walls (`15`).
+* **Visited Tracker:** Create an empty `visited` set (`set[tuple[int, int]]`) to store the `(x, y)` coordinates of explored cells.
+* **Lock the "42" Pattern:** Store the center coordinates forming the digits `"4"` and `"2"` in a `pattern_cells` set in advance. The algorithm skips these coordinates and never breaks their walls (`15`).
+
 
 #### 2. Moving Forward (Carving Passages)
 Start at `(start_x, start_y)`, mark it as visited, and repeat the following steps:

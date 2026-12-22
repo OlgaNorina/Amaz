@@ -24,7 +24,6 @@ def load_config(filename: str) -> dict[str, Any]:
 
             config[key] = value
 
-    # Минимальная конвертация типов для запуска генератора:
     config["WIDTH"] = int(config["WIDTH"])
     config["HEIGHT"] = int(config["HEIGHT"])
     ex, ey = config["ENTRY"].split(",")

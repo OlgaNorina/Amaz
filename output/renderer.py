@@ -66,7 +66,7 @@ def render_maze(
             if (x, y) in gen.pattern_cells:
                 middle_line += f"{pat}##{reset}"
             elif (x, y) in path_cells:
-                middle_line += f"{COLORS['yellow']}* {reset}"
+                middle_line += f"{COLORS['yellow']}  {reset}"
             else:
                 middle_line += "  "
 

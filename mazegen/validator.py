@@ -42,7 +42,7 @@ def get_pattern_mask(
             "Warning: Maze is too small to fit the '42' pattern. Skipping pattern placement.",
             file=sys.stderr
         )
-        return
+        return set()
 
     start_x = (width - pattern_width) // 2
     start_y = (height - pattern_height) // 2
@@ -50,14 +50,14 @@ def get_pattern_mask(
 
     for y in range(pattern_height):
         for x in range(pattern_width):
-                if PATTERN_42[y][x] == 1:
-                    cells_42.add((start_x + x, start_y + y))
+            if PATTERN_42[y][x] == 1:
+                cells_42.add((start_x + x, start_y + y))
 
-        if entry in cells_42 or exit_pos in cells_42:
-            print(
-                "Warning: Entry or exit position overlaps with the '42' pattern. Skipping pattern placement.",
-                file=sys.stderr
-            )
-            return
+    if entry in cells_42 or exit_pos in cells_42:
+        print(
+            "Warning: Entry or exit position overlaps with the '42' pattern. Skipping pattern placement.",
+            file=sys.stderr
+        )
+        return set()
         
     return cells_42 

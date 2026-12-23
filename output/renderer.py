@@ -64,7 +64,12 @@ def render_maze(
         for x in range(gen.width):
             cell = gen.maze[y][x]
             middle_line += f"{wall}| {reset}" if (cell & WEST) else "  "
-            if (x, y) in gen.pattern_cells:
+            pos = (x, y)
+            if pos == gen.entry:
+                middle_line += f"{COLORS['green']}S {reset}"
+            elif pos == gen.exit_pos:
+                middle_line += f"{COLORS['red']}E {reset}"
+            elif (x, y) in gen.pattern_cells:
                 middle_line += f"{pat}##{reset}"
             elif (x, y) in path_cells:
                 middle_line += f"{COLORS['yellow']}  {reset}"

@@ -4,6 +4,7 @@ import sys
 from mazegen import MazeError, MazeGenerator
 from output.renderer import render_maze
 from parsing.parser import load_config
+from output.hex_format import maze_in_hex
 
 
 def main() -> int:
@@ -23,6 +24,7 @@ def main() -> int:
             seed=config["SEED"],
         )
         generator.generate_perfect()
+        maze_in_hex(generator, config["OUTPUT_FILE"])
     except (ValueError, OSError, KeyError, MazeError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1

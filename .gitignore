@@ -29,3 +29,6 @@ dist/
 
 # Tests
 tests/
+
+# Generated output
+maze.txt

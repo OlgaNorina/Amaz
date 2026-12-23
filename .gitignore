@@ -19,7 +19,6 @@ tests
 *$py.class
 .mypy_cache/
 .pytest_cache/
-.flake8
 
 # Pakages
 build/

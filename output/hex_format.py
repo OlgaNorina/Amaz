@@ -4,6 +4,7 @@ from pathlib import Path
 from mazegen.exceptions import MazeError
 from mazegen.generator import MazeGenerator
 
+
 def maze_in_hex(gen: MazeGenerator, output_path: str) -> None:
     """Write the maze hex grid, entry, exit, and solution to a file."""
     hex_lines = [
@@ -17,7 +18,7 @@ def maze_in_hex(gen: MazeGenerator, output_path: str) -> None:
             *hex_lines,
             "",
             f"{entry_str}\t# entry  (x, y)",
-            f"{entry_str}\t# exit  (x, y)",
+            f"{extit_str}\t# exit  (x, y)",
             gen.solution,
             "",
         ]
@@ -26,4 +27,6 @@ def maze_in_hex(gen: MazeGenerator, output_path: str) -> None:
     try:
         Path(output_path).write_text(content, encoding="utf-8")
     except OSError as err:
-        raise MazeError(f"Failed to write output file '{output_path}': {err}") from err
+        raise MazeError(
+            f"Failed to write output file '{output_path}': {err}"
+        ) from err

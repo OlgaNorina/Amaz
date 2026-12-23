@@ -2,11 +2,11 @@ import sys
 from mazegen.exceptions import MazeError
 
 PATTERN_42: list[list[int]] = [
-    [1, 0, 0, ' ', 1, 1, 1],
-    [1, 0, 0, ' ', 0, 0, 1],
-    [1, 1, 1, ' ', 1, 1, 1],
-    [0, 0, 1, ' ', 1, 0, 0],
-    [0, 0, 1, ' ', 1, 1, 1]
+    [1, 0, 0, 0, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1],
+    [0, 0, 1, 0, 1, 0, 0],
+    [0, 0, 1, 0, 1, 1, 1]
 ]
 
 
@@ -15,7 +15,12 @@ def in_bounds(x: int, y: int, width: int, height: int) -> bool:
     return 0 <= x < width and 0 <= y < height
 
 
-def validate_maze_params(width: int, height: int, entry: tuple[int, int], exit_pos: tuple[int, int]) -> None:
+def validate_maze_params(
+        width: int,
+        height: int,
+        entry: tuple[int, int],
+        exit_pos: tuple[int, int]
+) -> None:
     """Validate maze dimensions and entry/exit positions."""
     if width < 2 or height < 2:
         raise MazeError("Width and height must be at least 2.")
@@ -28,18 +33,19 @@ def validate_maze_params(width: int, height: int, entry: tuple[int, int], exit_p
 
 
 def get_pattern_mask(
-        width: int, 
-        height: int, 
-        entry: tuple[int, int], 
+        width: int,
+        height: int,
+        entry: tuple[int, int],
         exit_pos: tuple[int, int]
-    ) -> set[tuple[int, int]]:
+) -> set[tuple[int, int]]:
     """Place the '42' pattern in the maze if it fits."""
     pattern_height = len(PATTERN_42)
     pattern_width = len(PATTERN_42[0])
 
     if width < pattern_width + 2 or height < pattern_height + 2:
         print(
-            "Warning: Maze is too small to fit the '42' pattern. Skipping pattern placement.",
+            "Warning: Maze is too small to fit the '42' pattern. "
+            "Skipping pattern placement.",
             file=sys.stderr
         )
         return set()
@@ -55,9 +61,10 @@ def get_pattern_mask(
 
     if entry in cells_42 or exit_pos in cells_42:
         print(
-            "Warning: Entry or exit position overlaps with the '42' pattern. Skipping pattern placement.",
+            "Warning: Entry or exit position overlaps with the '42' pattern. "
+            "Skipping pattern placement.",
             file=sys.stderr
         )
         return set()
-        
-    return cells_42 
+
+    return cells_42

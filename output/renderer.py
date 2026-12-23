@@ -34,6 +34,7 @@ def get_cells(gen: MazeGenerator) -> set[tuple[int, int]]:
         cells.add((x, y))
     return cells
 
+
 def render_maze(
         gen: MazeGenerator,
         show_path: bool = True,
@@ -86,4 +87,3 @@ def render_maze(
     result.append(bottom_line)
 
     return "\n".join(result)
-        

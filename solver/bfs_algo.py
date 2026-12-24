@@ -34,6 +34,5 @@ def solver(gen: MazeGenerator) -> None:
                 ):
                     visited.add((nx, ny))
                     queue.append((nx, ny, path + direction))
-    
-    
+
     gen.solution = ""

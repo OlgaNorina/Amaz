@@ -22,9 +22,9 @@ def run_menu(gen: MazeGenerator, output_file: str) -> None:
         print(
             render_maze(
                 gen,
-                show_path = show_path,
-                wall_color = WALL_COLORS[wall_idx],
-                pattern_color = PATTERN_COLORS[pattern_idx],
+                show_path=show_path,
+                wall_color=WALL_COLORS[wall_idx],
+                pattern_color=PATTERN_COLORS[pattern_idx],
             )
         )
         print("1. Re-generate a new maze")

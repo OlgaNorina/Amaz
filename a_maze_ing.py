@@ -10,7 +10,7 @@ from solver.bfs_algo import solver
 
 def run_menu(gen: MazeGenerator, output_file: str) -> None:
     """Display the maze and handle interactive terminal commands."""
-    show_path = False
+    show_path = True
     wall_idx = 0
     pattern_idx = 0
 
@@ -40,6 +40,7 @@ def run_menu(gen: MazeGenerator, output_file: str) -> None:
 
         if choice == "1":
             gen.generate_perfect()
+            solver(gen)
             maze_in_hex(gen, output_file)
         elif choice == "2":
             show_path = not show_path

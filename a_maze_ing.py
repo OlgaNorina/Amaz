@@ -18,7 +18,7 @@ def run_menu(gen: MazeGenerator, output_file: str) -> None:
 
         # print("\33[H", end="", flush=True)
         # print("\33[J", end="", flush=True)
-        print("\033[H\033[2J\033[3J", end="", flush=True)
+        # print("\033[H\033[2J\033[3J", end="", flush=True)
         print(
             render_maze(
                 gen,

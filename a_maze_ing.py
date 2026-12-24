@@ -5,6 +5,7 @@ from mazegen import MazeError, MazeGenerator
 from output.renderer import render_maze, PATTERN_COLORS, WALL_COLORS
 from parsing.parser import load_config
 from output.hex_format import maze_in_hex
+from solver.bfs_algo import solver
 
 
 def run_menu(gen: MazeGenerator, output_file: str) -> None:
@@ -67,6 +68,7 @@ def main() -> int:
             seed=config["SEED"],
         )
         generator.generate_perfect()
+        solver(generator)
         maze_in_hex(generator, config["OUTPUT_FILE"])
         run_menu(generator, config["OUTPUT_FILE"])
     except (ValueError, OSError, KeyError, MazeError) as err:

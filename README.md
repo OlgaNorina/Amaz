@@ -1,3 +1,17 @@
+## Virtual enviroment
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+### Maze generation
+make run
+make lint
+make lint-strict
+make debug ("n" - next, "s" - step, "c" - continue, "b" - break, "q" - quit)
+
+### Tests
+pytest -v
+
 ### Cell Wall Bitmask Combinations
 
 All 16 possible wall combinations for a single cell match the numbers from **0 to 15** (or **0 to F** in hexadecimal, which is commonly used when saving the maze to a file).

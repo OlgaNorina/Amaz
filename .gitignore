@@ -26,7 +26,7 @@ dist/
 *.egg-info/
 
 # Tests
-tests/
+# tests/
 
 # Generated output
 maze.txt

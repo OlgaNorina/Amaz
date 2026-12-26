@@ -11,14 +11,16 @@ def maze_in_hex(gen: MazeGenerator, output_path: str) -> None:
         "".join(f"{cell:x}" for cell in row) for row in gen.maze
     ]
     entry_str = f"{gen.entry[0]}, {gen.entry[1]}"
-    extit_str = f"{gen.exit_pos[0]}, {gen.exit_pos[1]}"
+    exit_str = f"{gen.exit_pos[0]}, {gen.exit_pos[1]}"
 
     content = "\n".join(
         [
             *hex_lines,
             "",
-            f"{entry_str}\t# entry  (x, y)",
-            f"{extit_str}\t# exit  (x, y)",
+            entry_str,
+            exit_str,
+            # f"{entry_str}\t# entry  (x, y)",
+            # f"{exit_str}\t# exit  (x, y)",
             gen.solution,
             "",
         ]

@@ -1,4 +1,3 @@
-"""Core maze generator module with bitmask walls and '42' pattern support."""
 import random
 import sys
 from mazegen.exceptions import MazeError
@@ -33,7 +32,6 @@ class MazeGenerator:
         self.entry: tuple[int, int] = entry
         self.exit_pos: tuple[int, int] = exit_pos
         self.perfect: bool = perfect
-        self.seed_config: bool = seed is not None
         self.seed: int | None = (
             seed if seed is not None else random.randint(0, sys.maxsize)
         )
@@ -57,13 +55,12 @@ class MazeGenerator:
                 neighbors.append((nx, ny, wall, opposite))
         return neighbors
 
+    def generate(self) -> None:
+        self.generate_perfect()
+        if not self.perfect:
+            self._add_loops()
+
     def generate_perfect(self) -> None:
-        """Generate a perfect maze using iterative randomized DFS."""
-        """if self.seed_config:
-            self.rng = random.Random(self.seed)
-        else:
-            self.seed = random.randint(0, sys.maxsize)
-            self.rng = random.Random(self.seed)"""
         self.maze = [
             [15 for _ in range(self.width)] for _ in range(self.height)
         ]
@@ -89,10 +86,10 @@ class MazeGenerator:
                 visited.add((nx, ny))
                 stack.append((nx, ny))
             else:
-                # - Backtrack when no unvisited neighbour remains.
+                # Backtrack when no unvisited neighbour remains.
                 stack.pop()
 
-        # - Ensure every non-pattern cell is visited/reachable.
+        # Ensure every non-pattern cell is visited/reachable.
         expected_cells = {
             (x, y)
             for y in range(self.height)
@@ -100,3 +97,71 @@ class MazeGenerator:
         } - self.pattern_cells
         if visited != expected_cells:
             raise MazeError("Maze generation is incomplete")
+
+    def _is_valid_3x3(self) -> bool:
+        """Return True if no 3x3 area is completely open."""
+        for y_start in range(self.height - 2):
+            for x_start in range(self.width - 2):
+                has_internal_wall = False
+                for dy in range(3):
+                    for dx in range(3):
+                        cell = self.maze[y_start + dy][x_start + dx]
+                        if dx < 2 and (cell & EAST):
+                            has_internal_wall = True
+                        if dy < 2 and (cell & SOUTH):
+                            has_internal_wall = True
+                if not has_internal_wall:
+                    return False
+        return True
+
+    def _add_loops(self) -> None:
+        """Remove dead-ends to create loops without 3x3 open areas."""
+        while True:
+            removed = False
+            cells: list[tuple[int, int]] = [
+                (x, y)
+                for y in range(self.height)
+                for x in range(self.width)
+                if (x, y) not in self.pattern_cells
+            ]
+            self.rng.shuffle(cells)
+
+            for x, y in cells:
+                if (self.maze[y][x] & 0xF).bit_count() != 3:
+                    continue
+                directions = list(DIRECTIONS)
+                self.rng.shuffle(directions)
+
+                directions.sort(
+                    key=lambda d: (
+                        (self.maze[y + d[1]][x + d[0]] & 0xF).bit_count()
+                        if in_bounds(
+                            x + d[0], y + d[1], self.width, self.height
+                        )
+                        and (x + d[0], y + d[1]) not in self.pattern_cells
+                        else -1
+                    ),
+                    reverse=True,
+                )
+
+                for dx, dy, wall, opposite in directions:
+                    nx, ny = x + dx, y + dy
+                    if (
+                        in_bounds(nx, ny, self.width, self.height)
+                        and (nx, ny not in self.pattern_cells)
+                        and (self.maze[y][x] & wall)
+                    ):
+                        # Temporary break the wall
+                        self.maze[y][x] &= ~wall
+                        self.maze[ny][nx] &= ~opposite
+
+                        # Check is there at least one wall
+                        if not self._is_valid_3x3():
+                            # If not, return the wall
+                            self.maze[y][x] |= wall
+                            self.maze[ny][nx] |= opposite
+                        else:
+                            removed = True
+                            break
+            if not removed:
+                break

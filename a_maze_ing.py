@@ -1,5 +1,3 @@
-"""Main entry point for the A-Maze-ing maze generator."""
-
 import sys
 from mazegen import MazeError, MazeGenerator
 from output.renderer import render_maze, PATTERN_COLORS, WALL_COLORS
@@ -18,7 +16,7 @@ def run_maze(config: dict) -> MazeGenerator:
         perfect=config["PERFECT"],
         seed=config["SEED"],
     )
-    generator.generate_perfect()
+    generator.generate()
     solver(generator)
     maze_in_hex(generator, config["OUTPUT_FILE"])
 
@@ -32,10 +30,6 @@ def run_menu(gen: MazeGenerator, config: dict) -> None:
     pattern_idx = 0
 
     while True:
-
-        # print("\33[H", end="", flush=True)
-        # print("\33[J", end="", flush=True)
-        # print("\033[H\033[2J\033[3J", end="", flush=True)
         print(
             render_maze(
                 gen,

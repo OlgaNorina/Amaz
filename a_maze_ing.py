@@ -8,7 +8,24 @@ from output.hex_format import maze_in_hex
 from solver.bfs_algo import solver
 
 
-def run_menu(gen: MazeGenerator, output_file: str) -> None:
+def run_maze(config: dict) -> MazeGenerator:
+    """Load config, generate maze, solve it, and save to hex file."""
+    generator = MazeGenerator(
+        width=config["WIDTH"],
+        height=config["HEIGHT"],
+        entry=config["ENTRY"],
+        exit_pos=config["EXIT"],
+        perfect=config["PERFECT"],
+        seed=config["SEED"],
+    )
+    generator.generate_perfect()
+    solver(generator)
+    maze_in_hex(generator, config["OUTPUT_FILE"])
+
+    return generator
+
+
+def run_menu(gen: MazeGenerator, config: dict) -> None:
     """Display the maze and handle interactive terminal commands."""
     show_path = True
     wall_idx = 0
@@ -30,8 +47,10 @@ def run_menu(gen: MazeGenerator, output_file: str) -> None:
         print("1. Re-generate a new maze")
         print(f"2. {'Hide' if show_path else 'Show'} the shortest path")
         print("3. Rotate the wall colours")
-        print("4. Rotate the pattern colours")
-        print("5. Quit")
+        print(
+            "4. Rotate the pattern colours" if gen.pattern_cells else "5. Quit"
+        )
+        print("5. Quit" if gen.pattern_cells else "", end="")
 
         try:
             choice = input("Choice? (1-5): ").strip()
@@ -39,15 +58,16 @@ def run_menu(gen: MazeGenerator, output_file: str) -> None:
             break
 
         if choice == "1":
-            gen.generate_perfect()
-            solver(gen)
-            maze_in_hex(gen, output_file)
-        elif choice == "2":
-            show_path = not show_path
-        elif choice == "3":
-            wall_idx = (wall_idx + 1) % len(WALL_COLORS)
-        elif choice == "4":
-            pattern_idx = (pattern_idx + 1) % len(PATTERN_COLORS)
+            gen = run_maze(config)
+        elif choice in ("2", "3", "4"):
+            lines_counter = gen.height * 2 + 6
+            print(f"\033[{lines_counter}A\033[J", end="", flush=True)
+            if choice == "2":
+                show_path = not show_path
+            elif choice == "3":
+                wall_idx = (wall_idx + 1) % len(WALL_COLORS)
+            elif choice == "4":
+                pattern_idx = (pattern_idx + 1) % len(PATTERN_COLORS)
         elif choice == "5":
             break
 
@@ -60,18 +80,8 @@ def main() -> int:
 
     try:
         config = load_config(sys.argv[1])
-        generator = MazeGenerator(
-            width=config["WIDTH"],
-            height=config["HEIGHT"],
-            entry=config["ENTRY"],
-            exit_pos=config["EXIT"],
-            perfect=config["PERFECT"],
-            seed=config["SEED"],
-        )
-        generator.generate_perfect()
-        solver(generator)
-        maze_in_hex(generator, config["OUTPUT_FILE"])
-        run_menu(generator, config["OUTPUT_FILE"])
+        generator = run_maze(config)
+        run_menu(generator, config)
     except (ValueError, OSError, KeyError, MazeError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1

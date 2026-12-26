@@ -22,7 +22,7 @@ def solver(gen: MazeGenerator) -> None:
         x, y, path = queue.popleft()
         if (x, y) == gen.exit_pos:
             gen.solution = path
-            return path
+            return
 
         cell = gen.maze[y][x]
         for dx, dy, wall_bit, direction in moves:

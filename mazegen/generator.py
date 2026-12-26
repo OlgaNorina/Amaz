@@ -37,7 +37,7 @@ class MazeGenerator:
         self.seed: int | None = (
             seed if seed is not None else random.randint(0, sys.maxsize)
         )
-        self.rng: random.Random
+        self.rng: random.Random = random.Random(self.seed)
         self.pattern_cells: set[tuple[int, int]] = set()
         self.maze: list[list[int]] = []
         self.solution: str = ""
@@ -59,11 +59,11 @@ class MazeGenerator:
 
     def generate_perfect(self) -> None:
         """Generate a perfect maze using iterative randomized DFS."""
-        if self.seed_config:
+        """if self.seed_config:
             self.rng = random.Random(self.seed)
         else:
             self.seed = random.randint(0, sys.maxsize)
-            self.rng = random.Random(self.seed)
+            self.rng = random.Random(self.seed)"""
         self.maze = [
             [15 for _ in range(self.width)] for _ in range(self.height)
         ]

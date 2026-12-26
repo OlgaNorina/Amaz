@@ -8,7 +8,7 @@ HEIGHT=10
 ENTRY=0,0
 
 # Exit coordinates (x, y)
-EXIT=9,8
+EXIT=7,6
 
 # Output filename
 OUTPUT_FILE=maze.txt

@@ -148,7 +148,7 @@ class MazeGenerator:
                     nx, ny = x + dx, y + dy
                     if (
                         in_bounds(nx, ny, self.width, self.height)
-                        and (nx, ny not in self.pattern_cells)
+                        and (nx, ny) not in self.pattern_cells
                         and (self.maze[y][x] & wall)
                     ):
                         # Temporary break the wall

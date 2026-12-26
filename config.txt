@@ -1,14 +1,14 @@
 # Maze width (number of cells)
-WIDTH=9
+WIDTH=13
 
 # Maze height
-HEIGHT=7
+HEIGHT=10
 
 # Entry coordinates (x, y)
 ENTRY=0,0
 
 # Exit coordinates (x, y)
-EXIT=8,6
+EXIT=8,5
 
 # Output filename
 OUTPUT_FILE=maze.txt

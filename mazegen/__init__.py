@@ -1,5 +1,6 @@
 """Reusable maze generation package."""
 
-from mazegen.generator import MazeError, MazeGenerator
+from mazegen.exceptions import MazeError
+from mazegen.generator import MazeGenerator
 
-__all__ = ["MazeGenerator", "MazeError"]
+__all__ = ["MazeError", "MazeGenerator"]

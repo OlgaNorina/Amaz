@@ -1,16 +1,42 @@
-## Virtual enviroment
+## How to run
+### Virtual enviroment
+~~~
 python3 -m venv venv
+~~~
+~~~
 source venv/bin/activate
-pip install -r requirements.txt
+~~~
+~~~
+make install
+~~~
 
 ### Maze generation
+~~~
 make run
+~~~
+~~~
 make lint
+~~~
+~~~
 make lint-strict
-make debug ("n" - next, "s" - step, "c" - continue, "b" - break, "q" - quit)
+~~~
+~~~
+make debug
+~~~
+* "n" - next,
+* "s" - step,
+* "c" - continue,
+* "b" - break,
+* "q" - quit
+~~~
+make clean
+~~~
 
 ### Tests
+~~~
 pytest -v
+~~~
+---
 
 ### Cell Wall Bitmask Combinations
 

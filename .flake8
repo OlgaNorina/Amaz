@@ -8,4 +8,4 @@ exclude =
     build,
     dist,
     *.egg-info
-    #./tests
+    ./tests

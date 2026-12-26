@@ -1,4 +1,5 @@
 import sys
+from typing import Any
 from mazegen import MazeError, MazeGenerator
 from output.renderer import render_maze, PATTERN_COLORS, WALL_COLORS
 from parsing.parser import load_config
@@ -6,7 +7,7 @@ from output.hex_format import maze_in_hex
 from solver.bfs_algo import solver
 
 
-def run_maze(config: dict) -> MazeGenerator:
+def run_maze(config: dict[str, Any]) -> MazeGenerator:
     """Load config, generate maze, solve it, and save to hex file."""
     generator = MazeGenerator(
         width=config["WIDTH"],
@@ -23,7 +24,7 @@ def run_maze(config: dict) -> MazeGenerator:
     return generator
 
 
-def run_menu(gen: MazeGenerator, config: dict) -> None:
+def run_menu(gen: MazeGenerator, config: dict[str, Any]) -> None:
     """Display the maze and handle interactive terminal commands."""
     show_path = True
     wall_idx = 0

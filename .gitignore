@@ -15,7 +15,7 @@ dist/
 *.egg-info/
 
 # Tests
-tests
+# tests
 *$py.class
 .mypy_cache/
 .pytest_cache/

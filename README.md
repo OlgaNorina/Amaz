@@ -135,10 +135,38 @@ Start at `(start_x, start_y)`, mark it as visited, and repeat the following step
   * Move to this neighbor and repeat the process.
 
 #### 3. Backtracking (Handling Dead Ends)
+### 3. Backtracking (Handling Dead Ends)
 * If all neighbors of the current cell are already visited (or blocked by grid borders / the "42" pattern), the algorithm hits a dead end.
-* Step back to the previous cell (using the call stack or an explicit `stack` list).
+* Step back to the previous cell using the call stack or an explicit stack list. This follows the **LIFO (Last-In, First-Out)** principle: the most recently visited cell is popped first, allowing the algorithm to rewind step by step along the current corridor until it finds an unexplored branch.
 * Check if that previous cell has any remaining unvisited neighbors. If it does, start carving a new path in a different direction.
 
 #### 4. Completion
 * Repeat until the algorithm backtracks all the way to the starting cell and confirms no unvisited neighbors remain.
 * At this point, all available cells are connected into a single maze network with no isolated areas.
+
+
+### How the BFS Shortest Path Algorithm Works
+
+#### 1. Search Setup
+* **Maze Grid:** Use the existing 2D array `gen.maze` of size `width × height`, where each cell stores a bitmask representing its closed walls (`NORTH`, `EAST`, `SOUTH`, `WEST`).
+* **Queue Setup (Classic vs. Adapted):** In standard BFS, the queue stores only coordinates `(x, y)` alongside a separate `parent` dictionary (`dict`) to track predecessors. In this implementation, both are combined into a single `deque` (`queue`) initialized with `(gen.entry[0], gen.entry[1], "")`, storing each cell's `(x, y)` coordinates together with the accumulated `path` string.
+* **Visited Tracker:** Create a `visited` set (`set[tuple[int, int]]`) initialized with `gen.entry` so the algorithm never revisits explored cells.
+* **Move Definitions:** Define the 4 possible transitions in `moves` (`(dx, dy, wall_bit, direction)`), mapping coordinate offsets to their corresponding wall bitmasks and direction characters (`"N"`, `"E"`, `"S"`, `"W"`).
+
+#### 2. Exploring Passages (Wavefront Search)
+While `queue` is not empty, repeat the following steps:
+
+1. Pop the oldest state `(x, y, path)` from the front of the queue (`queue.popleft()`). This follows the **FIFO (First-In, First-Out)** principle: cells discovered earlier are processed before cells discovered later, ensuring the algorithm expands outward layer by layer at equal distances from the start.
+2. **Check Target:** If `(x, y) == gen.exit_pos`, save `gen.solution = path` and terminate immediately — the shortest path has been found.
+3. Read the current cell's wall bitmask (`cell = gen.maze[y][x]`) and check all 4 directions in `moves`:
+   * Verify the passage is open by checking `not (cell & wall_bit)`.
+   * Calculate neighbor coordinates `(nx, ny) = (x + dx, y + dy)`.
+   * If `in_bounds(nx, ny, gen.width, gen.height)` is true and `(nx, ny) not in visited`:
+     * Add `(nx, ny)` to `visited`.
+     * **State Update (Classic vs. Adapted):** Instead of recording `parent[(nx, ny)] = (x, y)` in a separate map, directly append `(nx, ny, path + direction)` to the back of `queue` to carry the route history forward.
+
+#### 3. Handling Dead Ends & Completion
+* **Dead Ends:** Dead-end branches naturally stop expanding when no open, unvisited neighbors remain, while active branches continue advancing in the queue.
+* **Completion (Classic vs. Adapted):** Instead of backtracking through a `parent` map from exit to start and reversing the result, the complete shortest path is already stored in `path` the moment `(x, y) == gen.exit_pos` is reached. If `queue` becomes empty without reaching `gen.exit_pos`, `gen.solution` is set to `""`.
+
+
